@@ -835,6 +835,12 @@ def check_contract(relative, contract):
     for name, field in list(fields.items()):
         if field.get("type") == "object":
             fields.update({f"{name}.{inner}": value for inner, value in field.get("properties", {}).items()})
+        items = field.get("items", {})
+        if field.get("type") == "array" and items.get("type") == "object":
+            fields.update({f"{name}[].{inner}": value for inner, value in items.get("properties", {}).items()})
+            for inner in items.get("required", []):
+                if inner not in items.get("properties", {}):
+                    yield f"{relative}: config field {name}: its entries require {inner}, which they do not define"
     for name, field in fields.items():
         if "default" in field:
             for error in Draft202012Validator({k: v for k, v in field.items() if k != "default"}).iter_errors(field["default"]):

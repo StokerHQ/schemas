@@ -207,7 +207,7 @@
       }
     },
     "configContract": {
-      "description": "Deliberately small: what the native side can honour and a generated form can show. One level of nested object, arrays of scalars only.",
+      "description": "Deliberately small: what the native side can honour and a generated form can show. One level of nested object, and arrays of scalars or of flat objects.",
       "type": "object",
       "required": ["type", "properties"],
       "additionalProperties": false,
@@ -217,7 +217,7 @@
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/fieldName" },
           "additionalProperties": {
-            "oneOf": [{ "$ref": "#/$defs/scalarField" }, { "$ref": "#/$defs/arrayField" }, { "$ref": "#/$defs/objectField" }]
+            "oneOf": [{ "$ref": "#/$defs/scalarField" }, { "$ref": "#/$defs/arrayField" }, { "$ref": "#/$defs/rowsField" }, { "$ref": "#/$defs/objectField" }]
           }
         },
         "required": { "$ref": "#/$defs/requiredNames" },
@@ -277,6 +277,34 @@
           }
         },
         "default": { "type": "array" },
+        "minItems": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "maxItems": { "type": "integer", "minimum": 0, "maximum": 64 }
+      },
+      "$ref": "#/$defs/labels",
+      "unevaluatedProperties": false
+    },
+    "rowsField": {
+      "description": "A list whose entries are groups of scalar options: one row of the form per entry. It takes no default of its own; its options do, filled in for every row.",
+      "type": "object",
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "array" },
+        "items": {
+          "type": "object",
+          "required": ["type", "properties"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "object" },
+            "properties": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/fieldName" },
+              "additionalProperties": { "$ref": "#/$defs/scalarField" }
+            },
+            "required": { "$ref": "#/$defs/requiredNames" },
+            "additionalProperties": { "const": false }
+          }
+        },
         "minItems": { "type": "integer", "minimum": 0, "maximum": 64 },
         "maxItems": { "type": "integer", "minimum": 0, "maximum": 64 }
       },

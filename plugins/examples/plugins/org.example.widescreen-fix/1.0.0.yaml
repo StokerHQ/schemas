@@ -17,6 +17,18 @@ config:
     aspect: { type: string, title: "Aspect ratio", description: "The ratio of the display the game runs on.", enum: ["16:9", "21:9", "32:9"], default: "16:9" }
     hudScale: { type: number, title: "HUD scale", minimum: 0.5, maximum: 2, default: 1 }
     log: { type: boolean, default: false }
+    overrides:
+      type: array
+      title: "Per-resolution overrides"
+      description: "A HUD scale for one resolution, in place of the one above."
+      maxItems: 16
+      items:
+        type: object
+        properties:
+          resolution: { type: string, title: "Resolution", pattern: "^[0-9]+x[0-9]+$", examples: ["3440x1440"] }
+          hudScale: { type: number, title: "HUD scale", minimum: 0.5, maximum: 2, default: 1 }
+        required: [resolution]
+        additionalProperties: false
   required: [aspect]
 files:
   - os: windows
